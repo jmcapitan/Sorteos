@@ -12,13 +12,13 @@
     color: #fff; min-height: 100vh;
   }
   body::before { content:""; position:fixed; inset:0; background:rgba(5,12,24,.82); z-index:0; }
-  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
-  header { text-align:center; margin-bottom:20px; }
-  header img { width:110px; height:110px; object-fit:contain; }
-  h1 { font-size:2.4rem; letter-spacing:1px; text-shadow:0 2px 8px #000; }
+  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:10px 16px 24px; }
+  header { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:10px; text-align:left; }
+  header img { width:64px; height:64px; object-fit:contain; flex:none; }
+  h1 { font-size:2rem; letter-spacing:1px; text-shadow:0 2px 8px #000; line-height:1.05; }
   h1 .amarillo { color:#ffd11a; }
   .sub { color:#cfe3ff; margin-top:4px; }
-  .panel { background:rgba(10,25,47,.92); border:1px solid #2b4a73; border-radius:16px; padding:20px; margin-bottom:18px; }
+  .panel { background:rgba(10,25,47,.92); border:1px solid #2b4a73; border-radius:16px; padding:14px 18px; margin-bottom:12px; }
   .fila { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
   label { display:block; font-size:.85rem; color:#9fc2ee; margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
   input[type=text], input[type=number] {
@@ -47,13 +47,13 @@
   .columnas { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   @media (max-width:760px){ .columnas{grid-template-columns:1fr;} h1{font-size:1.8rem;} }
   h2 { font-size:1.25rem; margin-bottom:12px; color:#ffd11a; }
-  .contador { font-size:3rem; font-weight:800; text-align:center; }
-  .lista { list-style:none; max-height:300px; overflow:auto; }
+  .contador { font-size:2.2rem; line-height:1.1; font-weight:800; text-align:center; }
+  .lista { list-style:none; max-height:170px; overflow:auto; }
   .lista li { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; gap:8px; }
   .lista .fuera { opacity:.45; text-decoration:line-through; }
   .insignia { background:#7d3ff2; border-radius:6px; padding:1px 8px; font-size:.78rem; font-weight:700; }
   .ganador-zona { text-align:center; padding:10px 0 4px; }
-  .ganador-nombre { font-size:2.6rem; font-weight:900; color:#ffd11a; min-height:3.4rem; text-shadow:0 3px 12px #000; word-break:break-word; }
+  .ganador-nombre { font-size:2.4rem; font-weight:900; color:#ffd11a; min-height:3rem; line-height:1.15; text-shadow:0 3px 12px #000; word-break:break-word; }
   .cuenta { font-size:1.3rem; color:#cfe3ff; min-height:1.8rem; }
   .reclamo { color:#2ecc71; font-weight:700; }
   .botones { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:14px; }
@@ -65,7 +65,7 @@
   body.obs .solo-panel { display:none; }
   body.obs .wrap { max-width:none; padding:0; }
   body.obs .panel { background:rgba(5,12,24,.78); border:0; border-radius:0; margin:0; }
-  body.obs header img { width:70px; height:70px; }
+  body.obs header img { width:52px; height:52px; }
   body.obs h1 { font-size:1.7rem; }
 </style>
 </head>
@@ -73,8 +73,10 @@
 <div class="wrap">
   <header>
     <img src="https://raw.githubusercontent.com/jmcapitan/jm_capitan_web/main/logo-jm.png" alt="JM" onerror="this.style.display='none'">
-    <h1>SORTEOS <span class="amarillo">jm_capitan</span></h1>
-    <div class="sub">Escribe el comando en el chat de Twitch para participar ⚓</div>
+    <div>
+      <h1>SORTEOS <span class="amarillo">jm_capitan</span></h1>
+      <div class="sub">Escribe el comando en el chat de Twitch para participar ⚓</div>
+    </div>
   </header>
 
   <section class="panel solo-panel">
