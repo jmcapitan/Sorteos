@@ -332,7 +332,7 @@ function sortear() {
   sorteando = true;
   $("btnSortear").disabled = true; $("btnRepetir").disabled = true;
   clearInterval(temporizador); $("cuenta").textContent = "";
-  $("tituloGanador").textContent = "🎲 Sorteando…"; $("alertaGanador").classList.remove("visible");
+  $("tituloGanador").textContent = "🎲 Sorteando…"; $("alertaGanador").style.display="none";
   let vueltas = 0;
   const giro = setInterval(() => {
     $("ganadorNombre").textContent = lista[aleatorio(lista.length)].nombre;
@@ -343,7 +343,7 @@ function sortear() {
       ganadorActual = elegido;
       ganadores.push(elegido);
       $("ganadorNombre").textContent = "🏆 " + elegido.nombre;
-      $("tituloGanador").textContent = "🎁 ¡Ganador!"; $("alertaGanador").classList.add("visible");
+      $("tituloGanador").textContent = "🎁 ¡Ganador!"; $("alertaGanador").style.display="block";
       $("btnSortear").disabled = false; $("btnRepetir").disabled = false;
       sorteando = false;
       pintar(); guardar(); cuentaAtras();
@@ -384,7 +384,7 @@ $("btnVaciar").onclick = () => {
   participantes.clear(); ganadores = []; ganadorActual = null;
   clearInterval(temporizador);
   $("ganadorNombre").textContent = "—"; $("cuenta").textContent = "";
-  $("tituloGanador").textContent = "🎁 Ganador"; $("alertaGanador").classList.remove("visible");
+  $("tituloGanador").textContent = "🎁 Ganador"; $("alertaGanador").style.display="none";
   $("btnRepetir").disabled = true;
   pintar();
 };
@@ -404,7 +404,7 @@ window.addEventListener("storage", e => {
     const d = JSON.parse(e.newValue);
     participantes = new Map(d.participantes || []); ganadores = d.ganadores || [];
     if (d.ganadorNombre) $("ganadorNombre").textContent = d.ganadorNombre;
-    if (d.tituloGanador) { $("tituloGanador").textContent = d.tituloGanador; $("alertaGanador").classList.toggle("visible", d.tituloGanador.includes("¡Ganador!")); }
+    if (d.tituloGanador) { $("tituloGanador").textContent = d.tituloGanador; $("alertaGanador").style.display = d.tituloGanador.includes("¡Ganador!") ? "block" : "none"; }
     pintar();
   } catch(err) {}
 });
