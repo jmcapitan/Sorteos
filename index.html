@@ -95,6 +95,7 @@
     <div class="opciones">
       <label><input type="checkbox" id="soloSubs"> Solo suscriptores</label>
       <label><input type="checkbox" id="dobleSubs"> Suscriptores con doble oportunidad</label>
+      <label><input type="checkbox" id="incluirCanal"> Incluirme a mí (solo para pruebas)</label>
     </div>
     <div class="botones" style="justify-content:flex-start">
       <button id="btnAbrir" class="verde">▶ Abrir participación</button>
@@ -265,7 +266,7 @@ function procesarMensaje(linea, canal) {
   if (!comando) return;
   const t = texto.toLowerCase();
   if (t !== comando && !t.startsWith(comando + " ")) return;
-  if (login === canal || BOTS.has(login)) return;
+  if ((login === canal && !$("incluirCanal").checked) || BOTS.has(login)) return;
   if ($("soloSubs").checked && !sub) return;
   if (!participantes.has(login)) {
     participantes.set(login, { nombre, sub });
