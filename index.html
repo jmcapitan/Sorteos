@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteos jm_capitan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #050c18 url("https://raw.githubusercontent.com/jmcapitan/jm_capitan_web/main/fondo-naval.jpg") center/cover fixed;
+    color: #fff; min-height: 100vh;
+  }
+  body::before { content:""; position:fixed; inset:0; background:rgba(5,12,24,.82); z-index:0; }
+  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+  header { text-align:center; margin-bottom:20px; }
+  header img { width:110px; height:110px; object-fit:contain; }
+  h1 { font-size:2.4rem; letter-spacing:1px; text-shadow:0 2px 8px #000; }
+  h1 .amarillo { color:#ffd11a; }
+  .sub { color:#cfe3ff; margin-top:4px; }
+  .panel { background:rgba(10,25,47,.92); border:1px solid #2b4a73; border-radius:16px; padding:20px; margin-bottom:18px; }
+  .fila { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+  label { display:block; font-size:.85rem; color:#9fc2ee; margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
+  input[type=text], input[type=number] {
+    background:#071426; color:#fff; border:1px solid #2b4a73; border-radius:10px;
+    padding:12px 14px; font-size:1.1rem; width:100%;
+  }
+  .campo { flex:1 1 200px; }
+  button {
+    border:0; border-radius:10px; padding:13px 22px; font-size:1.05rem; font-weight:700;
+    cursor:pointer; color:#fff; background:#1d4e89; transition:transform .08s, filter .15s;
+  }
+  button:hover { filter:brightness(1.2); }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .verde { background:#1e8a4c; } .rojo { background:#c8141e; }
+  .amarillo-btn { background:#e0a800; color:#1a1200; }
+  .gris { background:#33465e; }
+  .estado { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:1.05rem; }
+  .punto { width:14px; height:14px; border-radius:50%; background:#888; flex:none; }
+  .punto.ok { background:#2ecc71; box-shadow:0 0 10px #2ecc71; }
+  .punto.abierto { background:#ffd11a; box-shadow:0 0 12px #ffd11a; animation:latir 1s infinite alternate; }
+  @keyframes latir { from{transform:scale(1)} to{transform:scale(1.35)} }
+  .opciones { display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; color:#cfe3ff; }
+  .opciones label { display:flex; gap:8px; align-items:center; text-transform:none; font-size:1rem; color:#cfe3ff; cursor:pointer; }
+  .opciones input { width:20px; height:20px; accent-color:#ffd11a; }
+  .columnas { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px){ .columnas{grid-template-columns:1fr;} h1{font-size:1.8rem;} }
+  h2 { font-size:1.25rem; margin-bottom:12px; color:#ffd11a; }
+  .contador { font-size:3rem; font-weight:800; text-align:center; }
+  .lista { list-style:none; max-height:300px; overflow:auto; }
+  .lista li { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; gap:8px; }
+  .lista .fuera { opacity:.45; text-decoration:line-through; }
+  .insignia { background:#7d3ff2; border-radius:6px; padding:1px 8px; font-size:.78rem; font-weight:700; }
+  .ganador-zona { text-align:center; padding:10px 0 4px; }
+  .ganador-nombre { font-size:2.6rem; font-weight:900; color:#ffd11a; min-height:3.4rem; text-shadow:0 3px 12px #000; word-break:break-word; }
+  .cuenta { font-size:1.3rem; color:#cfe3ff; min-height:1.8rem; }
+  .reclamo { color:#2ecc71; font-weight:700; }
+  .botones { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:14px; }
+  .vacio { color:#8fb0d8; text-align:center; padding:14px 0; }
+  .nota { color:#8fb0d8; font-size:.92rem; margin-top:12px; line-height:1.45; }
+  /* Modo OBS: ?obs=1 */
+  body.obs { background:transparent; }
+  body.obs::before { display:none; }
+  body.obs .solo-panel { display:none; }
+  body.obs .wrap { max-width:none; padding:0; }
+  body.obs .panel { background:rgba(5,12,24,.78); border:0; border-radius:0; margin:0; }
+  body.obs header img { width:70px; height:70px; }
+  body.obs h1 { font-size:1.7rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://raw.githubusercontent.com/jmcapitan/jm_capitan_web/main/logo-jm.png" alt="JM" onerror="this.style.display='none'">
+    <h1>SORTEOS <span class="amarillo">jm_capitan</span></h1>
+    <div class="sub">Escribe el comando en el chat de Twitch para participar ⚓</div>
+  </header>
+
+  <section class="panel solo-panel">
+    <div class="fila">
+      <div class="campo">
+        <label for="canal">Canal de Twitch</label>
+        <input type="text" id="canal" value="jm_capitan" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="comando">Comando de este sorteo</label>
+        <input type="text" id="comando" placeholder="!premio" autocomplete="off">
+      </div>
+      <div class="campo" style="flex:0 1 150px">
+        <label for="segundos">Seg. para reclamar</label>
+        <input type="number" id="segundos" value="60" min="10" max="600">
+      </div>
+    </div>
+    <div class="opciones">
+      <label><input type="checkbox" id="soloSubs"> Solo suscriptores</label>
+      <label><input type="checkbox" id="dobleSubs"> Suscriptores con doble oportunidad</label>
+    </div>
+    <div class="botones" style="justify-content:flex-start">
+      <button id="btnAbrir" class="verde">▶ Abrir participación</button>
+      <button id="btnCerrar" class="rojo" disabled>■ Cerrar participación</button>
+      <button id="btnAnuncio" class="gris">Copiar anuncio para el chat</button>
+    </div>
+    <div class="estado"><span class="punto" id="punto"></span><span id="estadoTexto">Sin conectar. Escribe el comando y abre la participación cuando lo anuncies.</span></div>
+    <p class="nota">Solo cuentan los mensajes escritos <strong>después</strong> de abrir la participación y antes de cerrarla. Cada persona entra una sola vez. Al sortear varios premios iguales, quien ya ha ganado queda fuera de los siguientes sorteos y el resto sigue participando.</p>
+  </section>
+
+  <section class="panel ganador-zona">
+    <h2 id="tituloGanador">🎁 Ganador</h2>
+    <div class="ganador-nombre" id="ganadorNombre">—</div>
+    <div class="cuenta" id="cuenta"></div>
+    <div class="botones solo-panel">
+      <button id="btnSortear" class="amarillo-btn">🎲 Elegir ganador</button>
+      <button id="btnRepetir" class="gris" disabled>No está, repetir sin él</button>
+    </div>
+  </section>
+
+  <div class="columnas">
+    <section class="panel">
+      <h2>👥 Participantes</h2>
+      <div class="contador" id="contador">0</div>
+      <ul class="lista" id="listaParticipantes"></ul>
+      <div class="vacio" id="vacioParticipantes">Todavía no hay participantes.</div>
+      <div class="botones solo-panel">
+        <button id="btnPrueba" class="gris">Añadir participante de prueba</button>
+        <button id="btnVaciar" class="rojo">Vaciar todo</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>🏆 Ganadores</h2>
+      <ul class="lista" id="listaGanadores"></ul>
+      <div class="vacio" id="vacioGanadores">Todavía no ha salido ningún ganador.</div>
+      <p class="nota solo-panel">Los ganadores quedan fuera de los próximos sorteos de esta sesión. «Vaciar todo» empieza de cero.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+if (params.get("obs") === "1") document.body.classList.add("obs");
+if (params.get("canal")) $("canal").value = params.get("canal");
+
+let ws = null, abierto = false, reconectar = null;
+let participantes = new Map(); // login -> {nombre, sub}
+let ganadores = [];            // {login, nombre}
+let ganadorActual = null, temporizador = null, sorteando = false;
+const BOTS = new Set(["nightbot","streamelements","botrix","streamlabs","fossabot","moobot"]);
+
+function guardar() {
+  try { localStorage.setItem("sorteos-jm", JSON.stringify({
+    canal: $("canal").value, comando: $("comando").value, segundos: $("segundos").value,
+    soloSubs: $("soloSubs").checked, dobleSubs: $("dobleSubs").checked,
+    participantes: [...participantes], ganadores
+  })); } catch(e) {}
+}
+function cargar() {
+  try {
+    const d = JSON.parse(localStorage.getItem("sorteos-jm") || "null");
+    if (!d) return;
+    if (d.canal && !params.get("canal")) $("canal").value = d.canal;
+    $("comando").value = d.comando || ""; $("segundos").value = d.segundos || 60;
+    $("soloSubs").checked = !!d.soloSubs; $("dobleSubs").checked = !!d.dobleSubs;
+    participantes = new Map(d.participantes || []); ganadores = d.ganadores || [];
+  } catch(e) {}
+}
+
+function estado(texto, clase) {
+  $("estadoTexto").textContent = texto;
+  $("punto").className = "punto" + (clase ? " " + clase : "");
+}
+function esGanador(login) { return ganadores.some(g => g.login === login); }
+
+function pintar() {
+  const lista = $("listaParticipantes"); lista.innerHTML = "";
+  let enJuego = 0;
+  for (const [login, p] of participantes) {
+    const fuera = esGanador(login);
+    if (!fuera) enJuego++;
+    const li = document.createElement("li");
+    if (fuera) li.className = "fuera";
+    const nombre = document.createElement("span"); nombre.textContent = p.nombre;
+    li.appendChild(nombre);
+    if (p.sub) { const s = document.createElement("span"); s.className = "insignia"; s.textContent = "SUB"; li.appendChild(s); }
+    lista.appendChild(li);
+  }
+  $("contador").textContent = enJuego;
+  $("vacioParticipantes").style.display = participantes.size ? "none" : "block";
+  const lg = $("listaGanadores"); lg.innerHTML = "";
+  ganadores.forEach((g, i) => {
+    const li = document.createElement("li");
+    li.textContent = (i + 1) + ". " + g.nombre;
+    lg.appendChild(li);
+  });
+  $("vacioGanadores").style.display = ganadores.length ? "none" : "block";
+  guardar();
+}
+
+function conectar() {
+  const canal = $("canal").value.trim().toLowerCase().replace(/^#/, "");
+  if (!canal) { estado("Escribe primero tu canal de Twitch."); return; }
+  if (ws) { ws.onclose = null; ws.close(); }
+  estado("Conectando con el chat de " + canal + "…");
+  ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  ws.onopen = () => {
+    ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
+    ws.send("PASS SCHMOOPIIE");
+    ws.send("NICK justinfan" + Math.floor(10000 + Math.random() * 89999));
+    ws.send("JOIN #" + canal);
+  };
+  ws.onmessage = ev => {
+    for (const linea of String(ev.data).split("\r\n")) {
+      if (!linea) continue;
+      if (linea.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); continue; }
+      if (linea.includes(" JOIN #")) {
+        estado(abierto
+          ? "Participación ABIERTA en " + canal + ": quien escriba «" + $("comando").value.trim() + "» entra en el sorteo."
+          : "Conectado al chat de " + canal + ". Abre la participación cuando anuncies el comando.",
+          abierto ? "abierto" : "ok");
+        continue;
+      }
+      procesarMensaje(linea, canal);
+    }
+  };
+  ws.onclose = () => {
+    if (abierto) {
+      estado("Se ha cortado la conexión con el chat. Reintentando…");
+      clearTimeout(reconectar); reconectar = setTimeout(conectar, 3000);
+    }
+  };
+  ws.onerror = () => { try { ws.close(); } catch(e) {} };
+}
+
+function procesarMensaje(linea, canal) {
+  const m = linea.match(/^(?:@(\S+) )?:([^!]+)![^ ]+ PRIVMSG #[^ ]+ :(.*)$/);
+  if (!m) return;
+  const tags = {};
+  (m[1] || "").split(";").forEach(par => {
+    const i = par.indexOf("=");
+    if (i > 0) tags[par.slice(0, i)] = par.slice(i + 1);
+  });
+  const login = m[2].toLowerCase();
+  const texto = m[3].trim();
+  const nombre = tags["display-name"] || m[2];
+  const sub = tags["subscriber"] === "1" || /(^|,)subscriber\//.test(tags["badges"] || "");
+
+  // ¿El ganador reclama su premio?
+  if (ganadorActual && login === ganadorActual.login) {
+    $("cuenta").innerHTML = "";
+    const s = document.createElement("span");
+    s.className = "reclamo";
+    s.textContent = "✅ " + nombre + " ha escrito en el chat: «" + texto + "»";
+    $("cuenta").appendChild(s);
+    clearInterval(temporizador);
+  }
+
+  if (!abierto) return;
+  const comando = $("comando").value.trim().toLowerCase();
+  if (!comando) return;
+  const t = texto.toLowerCase();
+  if (t !== comando && !t.startsWith(comando + " ")) return;
+  if (login === canal || BOTS.has(login)) return;
+  if ($("soloSubs").checked && !sub) return;
+  if (!participantes.has(login)) {
+    participantes.set(login, { nombre, sub });
+    pintar();
+  } else if (sub && !participantes.get(login).sub) {
+    participantes.get(login).sub = true; pintar();
+  }
+}
+
+$("btnAbrir").onclick = () => {
+  if (!$("comando").value.trim()) { estado("Escribe primero el comando de este sorteo, por ejemplo !premio."); $("comando").focus(); return; }
+  abierto = true;
+  $("btnAbrir").disabled = true; $("btnCerrar").disabled = false;
+  conectar();
+};
+$("btnCerrar").onclick = () => {
+  abierto = false;
+  $("btnAbrir").disabled = false; $("btnCerrar").disabled = true;
+  estado("Participación cerrada. Participantes en juego: " + [...participantes.keys()].filter(l => !esGanador(l)).length + ".", "ok");
+};
+$("btnAnuncio").onclick = async () => {
+  const comando = $("comando").value.trim() || "!sorteo";
+  const texto = "⚓ ¡SORTEO! Escribe " + comando + " en el chat para participar. ¡Suerte, tripulación! 🍀";
+  try { await navigator.clipboard.writeText(texto); estado("Anuncio copiado. Pégalo en tu chat de Twitch.", abierto ? "abierto" : "ok"); }
+  catch(e) { estado("No se pudo copiar. Anuncio: " + texto); }
+};
+
+function boletos() {
+  const lista = [];
+  for (const [login, p] of participantes) {
+    if (esGanador(login)) continue;
+    lista.push({ login, nombre: p.nombre });
+    if ($("dobleSubs").checked && p.sub) lista.push({ login, nombre: p.nombre });
+  }
+  return lista;
+}
+function aleatorio(n) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}
+
+function sortear() {
+  if (sorteando) return;
+  const lista = boletos();
+  if (!lista.length) { $("ganadorNombre").textContent = "Sin participantes"; return; }
+  sorteando = true;
+  $("btnSortear").disabled = true; $("btnRepetir").disabled = true;
+  clearInterval(temporizador); $("cuenta").textContent = "";
+  $("tituloGanador").textContent = "🎲 Sorteando…";
+  let vueltas = 0;
+  const giro = setInterval(() => {
+    $("ganadorNombre").textContent = lista[aleatorio(lista.length)].nombre;
+    vueltas++;
+    if (vueltas >= 28) {
+      clearInterval(giro);
+      const elegido = lista[aleatorio(lista.length)];
+      ganadorActual = elegido;
+      ganadores.push(elegido);
+      $("ganadorNombre").textContent = "🏆 " + elegido.nombre;
+      $("tituloGanador").textContent = "🎁 ¡Ganador!";
+      $("btnSortear").disabled = false; $("btnRepetir").disabled = false;
+      sorteando = false;
+      pintar(); cuentaAtras();
+    }
+  }, 90);
+}
+function cuentaAtras() {
+  let quedan = Math.max(10, parseInt($("segundos").value, 10) || 60);
+  $("cuenta").textContent = "Tiene " + quedan + " segundos para escribir en el chat y reclamar su premio.";
+  clearInterval(temporizador);
+  temporizador = setInterval(() => {
+    quedan--;
+    if (quedan <= 0) {
+      clearInterval(temporizador);
+      $("cuenta").textContent = "⏰ Tiempo agotado. Si no ha reclamado, pulsa «No está, repetir sin él».";
+    } else {
+      $("cuenta").textContent = "Tiene " + quedan + " segundos para escribir en el chat y reclamar su premio.";
+    }
+  }, 1000);
+}
+$("btnSortear").onclick = sortear;
+$("btnRepetir").onclick = () => {
+  // El ganador que no está queda fuera; el resto sigue en juego.
+  ganadorActual = null;
+  $("btnRepetir").disabled = true;
+  sortear();
+};
+$("btnVaciar").onclick = () => {
+  if (!confirm("¿Vaciar participantes y ganadores y empezar de cero?")) return;
+  participantes.clear(); ganadores = []; ganadorActual = null;
+  clearInterval(temporizador);
+  $("ganadorNombre").textContent = "—"; $("cuenta").textContent = "";
+  $("tituloGanador").textContent = "🎁 Ganador";
+  $("btnRepetir").disabled = true;
+  pintar();
+};
+let pruebas = 0;
+$("btnPrueba").onclick = () => {
+  pruebas++;
+  participantes.set("prueba" + pruebas, { nombre: "ParticipantePrueba" + pruebas, sub: pruebas % 3 === 0 });
+  pintar();
+};
+["canal","comando","segundos","soloSubs","dobleSubs"].forEach(id => $(id).addEventListener("change", guardar));
+
+cargar(); pintar();
+</script>
+</body>
+</html>
