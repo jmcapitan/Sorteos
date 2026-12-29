@@ -183,6 +183,11 @@ function pintar() {
     const nombre = document.createElement("span"); nombre.textContent = p.nombre;
     li.appendChild(nombre);
     if (p.sub) { const s = document.createElement("span"); s.className = "insignia"; s.textContent = "SUB"; li.appendChild(s); }
+    const quitar = document.createElement("button");
+    quitar.textContent = "✕"; quitar.title = "Quitar a " + p.nombre + " del sorteo";
+    quitar.style.cssText = "padding:2px 10px;font-size:.9rem;background:#7a1f28;border-radius:8px";
+    quitar.onclick = () => { participantes.delete(login); pintar(); };
+    li.appendChild(quitar);
     lista.appendChild(li);
   }
   $("contador").textContent = enJuego;
@@ -349,8 +354,16 @@ $("btnRepetir").onclick = () => {
   $("btnRepetir").disabled = true;
   sortear();
 };
+let vaciarArmado = false, vaciarTimer = null;
 $("btnVaciar").onclick = () => {
-  if (!confirm("¿Vaciar participantes y ganadores y empezar de cero?")) return;
+  if (!vaciarArmado) {
+    vaciarArmado = true;
+    $("btnVaciar").textContent = "¿Seguro? Pulsa otra vez para vaciar";
+    clearTimeout(vaciarTimer);
+    vaciarTimer = setTimeout(() => { vaciarArmado = false; $("btnVaciar").textContent = "Vaciar todo"; }, 4000);
+    return;
+  }
+  vaciarArmado = false; $("btnVaciar").textContent = "Vaciar todo";
   participantes.clear(); ganadores = []; ganadorActual = null;
   clearInterval(temporizador);
   $("ganadorNombre").textContent = "—"; $("cuenta").textContent = "";
