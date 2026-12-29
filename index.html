@@ -153,7 +153,8 @@ function guardar() {
   try { localStorage.setItem("sorteos-jm", JSON.stringify({
     canal: $("canal").value, comando: $("comando").value, segundos: $("segundos").value,
     soloSubs: $("soloSubs").checked, dobleSubs: $("dobleSubs").checked,
-    participantes: [...participantes], ganadores
+    participantes: [...participantes], ganadores, abierto,
+    ganadorNombre: $("ganadorNombre").textContent, tituloGanador: $("tituloGanador").textContent
   })); } catch(e) {}
 }
 function cargar() {
@@ -337,7 +338,7 @@ function sortear() {
       $("tituloGanador").textContent = "🎁 ¡Ganador!";
       $("btnSortear").disabled = false; $("btnRepetir").disabled = false;
       sorteando = false;
-      pintar(); cuentaAtras();
+      pintar(); guardar(); cuentaAtras();
     }
   }, 90);
 }
@@ -388,6 +389,17 @@ $("btnPrueba").onclick = () => {
 ["canal","comando","segundos","soloSubs","dobleSubs"].forEach(id => $(id).addEventListener("change", guardar));
 
 cargar(); pintar();
+// Sincroniza dos ventanas de la misma página (p. ej. control + fuente de OBS en el mismo navegador)
+window.addEventListener("storage", e => {
+  if (e.key !== "sorteos-jm" || !e.newValue) return;
+  try {
+    const d = JSON.parse(e.newValue);
+    participantes = new Map(d.participantes || []); ganadores = d.ganadores || [];
+    if (d.ganadorNombre) $("ganadorNombre").textContent = d.ganadorNombre;
+    if (d.tituloGanador) $("tituloGanador").textContent = d.tituloGanador;
+    pintar();
+  } catch(err) {}
+});
 </script>
 </body>
 </html>
