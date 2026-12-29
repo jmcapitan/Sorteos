@@ -208,7 +208,13 @@ function conectar() {
   if (!canal) { estado("Escribe primero tu canal de Twitch."); return; }
   if (ws) { ws.onclose = null; ws.close(); }
   estado("Conectando con el chat de " + canal + "…");
-  ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  try { ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); }
+  catch(e) { estado("Este navegador ha bloqueado la conexión con Twitch (" + e.message + "). Prueba la página en su dirección web, no en una vista previa."); return; }
+  clearTimeout(window._joinTimer);
+  window._joinTimer = setTimeout(() => {
+    if (abierto && ws && ws.readyState !== 1) estado("La conexión con Twitch no responde. Si estás en una vista previa, puede estar bloqueada: abre la página en su dirección web.");
+    else if (abierto) estado("Conectado, pero Twitch aún no confirma la entrada al chat de " + canal + ". Espera unos segundos o cierra y vuelve a abrir.");
+  }, 8000);
   ws.onopen = () => {
     ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
     ws.send("PASS SCHMOOPIIE");
@@ -220,6 +226,7 @@ function conectar() {
       if (!linea) continue;
       if (linea.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); continue; }
       if (linea.includes(" JOIN #")) {
+        clearTimeout(window._joinTimer);
         estado(abierto
           ? "Participación ABIERTA en " + canal + ": quien escriba «" + $("comando").value.trim() + "» entra en el sorteo."
           : "Conectado al chat de " + canal + ". Abre la participación cuando anuncies el comando.",
