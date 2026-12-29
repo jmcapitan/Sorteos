@@ -55,6 +55,11 @@
   .ganador-zona { text-align:center; padding:10px 0 4px; }
   .ganador-nombre { font-size:2.4rem; font-weight:900; color:#ffd11a; min-height:3rem; line-height:1.15; text-shadow:0 3px 12px #000; word-break:break-word; }
   .cuenta { font-size:1.3rem; color:#cfe3ff; min-height:1.8rem; }
+  .alerta-ganador { display:none; margin:0 auto 10px; max-width:760px; background:rgba(6,16,32,.92); border:3px solid #ffd11a; border-radius:24px; padding:14px 22px; box-shadow:0 10px 30px rgba(0,0,0,.55); }
+  .alerta-ganador.visible { display:block; animation:alertaEntra .45s ease-out; }
+  .alerta-ganador .alerta-titulo { font-size:2rem; font-weight:900; color:#fff; letter-spacing:.5px; }
+  .alerta-ganador .alerta-sub { font-size:1.15rem; font-weight:700; color:#ffd11a; margin-top:2px; }
+  @keyframes alertaEntra { from { transform:translateY(-18px) scale(.96); opacity:0; } to { transform:none; opacity:1; } }
   .reclamo { color:#2ecc71; font-weight:700; }
   .botones { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:14px; }
   .vacio { color:#8fb0d8; text-align:center; padding:14px 0; }
@@ -109,6 +114,7 @@
   </section>
 
   <section class="panel ganador-zona">
+    <div class="alerta-ganador" id="alertaGanador"><div class="alerta-titulo">¡TENEMOS GANADOR!</div><div class="alerta-sub">Reclama tu premio en el chat ⚓</div></div>
     <h2 id="tituloGanador">🎁 Ganador</h2>
     <div class="ganador-nombre" id="ganadorNombre">—</div>
     <div class="cuenta" id="cuenta"></div>
@@ -326,7 +332,7 @@ function sortear() {
   sorteando = true;
   $("btnSortear").disabled = true; $("btnRepetir").disabled = true;
   clearInterval(temporizador); $("cuenta").textContent = "";
-  $("tituloGanador").textContent = "🎲 Sorteando…";
+  $("tituloGanador").textContent = "🎲 Sorteando…"; $("alertaGanador").classList.remove("visible");
   let vueltas = 0;
   const giro = setInterval(() => {
     $("ganadorNombre").textContent = lista[aleatorio(lista.length)].nombre;
@@ -337,7 +343,7 @@ function sortear() {
       ganadorActual = elegido;
       ganadores.push(elegido);
       $("ganadorNombre").textContent = "🏆 " + elegido.nombre;
-      $("tituloGanador").textContent = "🎁 ¡Ganador!";
+      $("tituloGanador").textContent = "🎁 ¡Ganador!"; $("alertaGanador").classList.add("visible");
       $("btnSortear").disabled = false; $("btnRepetir").disabled = false;
       sorteando = false;
       pintar(); guardar(); cuentaAtras();
@@ -378,7 +384,7 @@ $("btnVaciar").onclick = () => {
   participantes.clear(); ganadores = []; ganadorActual = null;
   clearInterval(temporizador);
   $("ganadorNombre").textContent = "—"; $("cuenta").textContent = "";
-  $("tituloGanador").textContent = "🎁 Ganador";
+  $("tituloGanador").textContent = "🎁 Ganador"; $("alertaGanador").classList.remove("visible");
   $("btnRepetir").disabled = true;
   pintar();
 };
@@ -398,7 +404,7 @@ window.addEventListener("storage", e => {
     const d = JSON.parse(e.newValue);
     participantes = new Map(d.participantes || []); ganadores = d.ganadores || [];
     if (d.ganadorNombre) $("ganadorNombre").textContent = d.ganadorNombre;
-    if (d.tituloGanador) $("tituloGanador").textContent = d.tituloGanador;
+    if (d.tituloGanador) { $("tituloGanador").textContent = d.tituloGanador; $("alertaGanador").classList.toggle("visible", d.tituloGanador.includes("¡Ganador!")); }
     pintar();
   } catch(err) {}
 });
