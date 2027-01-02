@@ -334,11 +334,11 @@ function sortear() {
   clearInterval(temporizador); $("cuenta").textContent = "";
   $("tituloGanador").textContent = "🎲 Sorteando…"; $("alertaGanador").style.display="none";
   let vueltas = 0;
-  const giro = setInterval(() => {
+  const totalVueltas = 42;
+  const giro = () => {
     $("ganadorNombre").textContent = lista[aleatorio(lista.length)].nombre;
     vueltas++;
-    if (vueltas >= 28) {
-      clearInterval(giro);
+    if (vueltas >= totalVueltas) {
       const elegido = lista[aleatorio(lista.length)];
       ganadorActual = elegido;
       ganadores.push(elegido);
@@ -347,8 +347,13 @@ function sortear() {
       $("btnSortear").disabled = false; $("btnRepetir").disabled = false;
       sorteando = false;
       pintar(); guardar(); cuentaAtras();
+    } else {
+      // Empieza rápido y frena poco a poco: unos 7 segundos de suspense.
+      const progreso = vueltas / totalVueltas;
+      setTimeout(giro, 70 + progreso * progreso * 330);
     }
-  }, 90);
+  };
+  giro();
 }
 function cuentaAtras() {
   let quedan = Math.max(10, parseInt($("segundos").value, 10) || 60);
